@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KOL Finder — YouTube · Instagram · TikTok</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:14px}
+.container{max-width:1600px;margin:0 auto;padding:24px 20px}
+h1{font-size:20px;font-weight:500;margin-bottom:4px}
+.subtitle{font-size:13px;color:#888;margin-bottom:20px}
+
+.search-wrap{background:#fff;border:1px solid #eee;border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.search-row{display:flex;gap:8px;margin-bottom:10px}
+.search-row input{flex:1;height:40px;padding:0 14px;border:1px solid #ddd;border-radius:8px;font-size:14px;outline:none;background:#fff;color:#1a1a1a}
+.search-row input:focus{border-color:#999;box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+.btn{height:40px;padding:0 18px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#1a1a1a;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{background:#f0f0f0}
+.btn-primary{background:#1a1a1a;color:#fff;border-color:transparent}
+.btn-primary:hover{background:#333}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.platform-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* ── On/Off 开关 ── */
+.platform-switch{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;padding:6px 12px;border:1px solid #eee;border-radius:10px;background:#fff;transition:border-color .15s}
+.platform-switch:hover{border-color:#bbb}
+.sw-track{width:44px;height:24px;border-radius:99px;background:#ccc;position:relative;transition:background .25s;flex-shrink:0}
+.sw-thumb{width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left .25s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.platform-switch.on .sw-track{background:#22c55e}
+.platform-switch.on .sw-thumb{left:22px}
+.platform-switch.off .sw-track{background:#d1d5db}
+.platform-switch.off .sw-thumb{left:2px}
+.sw-label{font-size:13px;font-weight:600;min-width:72px}
+.sw-state{font-size:11px;font-weight:700;min-width:26px}
+.platform-switch.on  .sw-state{color:#22c55e}
+.platform-switch.off .sw-state{color:#bbb}
+
+.hints{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hint-tag{padding:3px 9px;background:#f0f0f0;border-radius:99px;font-size:12px;cursor:pointer;color:#555}
+.hint-tag:hover{background:#e0e0e0}
+
+/* ── 多选筛选器 ── */
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;margin-bottom:14px}
+
+.multi-select{position:relative;user-select:none}
+.ms-trigger{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;background:#fff;cursor:pointer;white-space:nowrap;min-width:100px}
+.ms-trigger:hover{border-color:#bbb}
+.ms-trigger.has-value{border-color:#1a1a1a;background:#f9f9f7}
+.ms-trigger svg{width:12px;height:12px;flex-shrink:0;transition:transform .2s;color:#999}
+.ms-trigger.open svg{transform:rotate(180deg)}
+.ms-label{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-count{background:#1a1a1a;color:#fff;border-radius:99px;font-size:10px;padding:1px 5px;flex-shrink:0}
+
+.ms-dropdown{position:absolute;top:calc(100% + 4px);left:0;min-width:160px;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.1);z-index:999;display:none;overflow:hidden}
+.ms-dropdown.open{display:block}
+.ms-option{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;font-size:13px;transition:background .1s}
+.ms-option:hover{background:#f5f5f3}
+.ms-option input[type=checkbox]{width:13px;height:13px;accent-color:#1a1a1a;flex-shrink:0;cursor:pointer}
+.ms-option label{cursor:pointer;flex:1}
+.ms-divider{height:1px;background:#f0f0f0;margin:3px 0}
+.ms-all{font-weight:500;color:#555}
+.ms-clear{padding:6px 12px;text-align:center;font-size:12px;color:#999;border-top:1px solid #f0f0f0;cursor:pointer}
+.ms-clear:hover{color:#333}
+
+.stats-row{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.stat-card{flex:1;min-width:80px;background:#fff;border:1px solid #eee;border-radius:10px;padding:10px 14px}
+.stat-card .lbl{font-size:11px;color:#999;margin-bottom:3px}
+.stat-card .val{font-size:20px;font-weight:500}
+
+.progress-wrap{margin-bottom:12px;display:none}
+.progress-bg{background:#eee;border-radius:99px;height:5px}
+.progress-fill{background:#1a1a1a;height:5px;border-radius:99px;transition:width .4s}
+.progress-lbl{font-size:11px;color:#999;margin-top:5px}
+
+.table-wrap{background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;margin-bottom:12px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:1300px}
+thead th{background:#fafafa;padding:8px 10px;text-align:left;font-size:11px;font-weight:500;color:#888;border-bottom:1px solid #eee;white-space:nowrap}
+tbody tr{border-bottom:1px solid #f0f0f0;transition:background .1s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#fafafa}
+tbody td{padding:8px 10px;vertical-align:middle}
+
+.badge{display:inline-block;padding:2px 7px;border-radius:99px;font-size:11px;font-weight:500}
+.b-recommend{background:#eaf3de;color:#3b6d11}
+.b-maybe{background:#faeeda;color:#854f0b}
+.b-no{background:#fcebeb;color:#a32d2d}
+.b-new{background:#e1f5ee;color:#0f6e56}
+.b-seen{background:#e6f1fb;color:#185fa5}
+.b-micro{background:#eeedfe;color:#534ab7}
+.b-mid{background:#fbeaf0;color:#993556}
+.b-large{background:#faeeda;color:#854f0b}
+.b-yt{background:#fff0f0;color:#c00}
+.b-ig{background:#fff0f6;color:#c0156c}
+.b-tt{background:#f0f0f0;color:#333}
+
+.link{color:#185fa5;text-decoration:none;font-size:12px}
+.link:hover{text-decoration:underline}
+.email-ok{font-size:11px;color:#333;word-break:break-all}
+.email-dm{font-size:11px;color:#bbb}
+
+.empty{text-align:center;padding:48px 20px;color:#999;font-size:14px;line-height:2}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid #ddd;border-top-color:#999;border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.bottom-bar{display:flex;align-items:center;justify-content:space-between}
+.page-info{font-size:12px;color:#999}
+.err{padding:10px 14px;background:#fcebeb;color:#a32d2d;border-radius:8px;font-size:13px;margin-bottom:12px;border:1px solid #f7c1c1}
+.tag{display:inline-block;padding:1px 6px;background:#f0f0f0;border-radius:4px;font-size:11px;color:#666}
+</style>
+</head>
+<body>
+<div id="setup-banner" style="background:#FEF3C7;border-bottom:2px solid #F59E0B;padding:12px 20px;font-size:13px;color:#92400E;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+  <span style="font-size:18px">⚠️</span>
+  <span><strong>使用前需要配置 API Key：</strong>用文本编辑器打开此文件，搜索 <code style="background:#FDE68A;padding:1px 5px;border-radius:3px">YOUR_APIFY_TOKEN_HERE</code>，替换成你自己的 Apify Token，保存后重新打开即可使用。</span>
+  <button onclick="document.getElementById('setup-banner').style.display='none'" style="margin-left:auto;padding:4px 10px;border:1px solid #F59E0B;border-radius:6px;background:transparent;cursor:pointer;color:#92400E;font-size:12px">知道了 ✕</button>
+</div>
+<div class="container">
+
+<h1>KOL Finder — Powered by Apify</h1>
+<p class="subtitle">YouTube · Instagram · TikTok 三平台合并搜索 · 多选筛选 · 自动去重 · 下载 CSV</p>
+
+<div class="search-wrap">
+  <div class="search-row">
+    <input id="kw" type="text" placeholder="输入关键词，例如：AI recorder、translation device、productivity tools" />
+    <button class="btn btn-primary" id="search-btn" onclick="startSearch()">搜索</button>
+    <button class="btn" onclick="clearSeen()">清除去重记录</button>
+  </div>
+  <div class="platform-row" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
+    <span style="font-size:12px;color:#888">搜索平台：</span>
+    <!-- YouTube -->
+    <div class="platform-switch on" id="toggle-yt" onclick="togglePlatform('yt')" title="点击开/关 YouTube 搜索">
+      <div class="sw-track"><div class="sw-thumb"></div></div>
+      <span class="sw-label" style="color:#e00">▶ YouTube</span>
+      <span class="sw-state">ON</span>
+    </div>
+    <!-- Instagram -->
+    <div class="platform-switch on" id="toggle-ig" onclick="togglePlatform('ig')" title="点击开/关 Instagram 搜索">
+      <div class="sw-track"><div class="sw-thumb"></div></div>
+      <span class="sw-label" style="color:#E1306C">◆ Instagram</span>
+      <span class="sw-state">ON</span>
+    </div>
+    <!-- TikTok -->
+    <div class="platform-switch on" id="toggle-tt" onclick="togglePlatform('tt')" title="点击开/关 TikTok 搜索">
+      <div class="sw-track"><div class="sw-thumb"></div></div>
+      <span class="sw-label" style="color:#111">♪ TikTok</span>
+      <span class="sw-state">ON</span>
+    </div>
+  </div>
+  <div style="display:flex;gap:16px;margin-top:10px;flex-wrap:wrap;align-items:center">
+    <span style="font-size:12px;color:#888">每平台最多返回：</span>
+    <label style="font-size:12px;color:#555;display:flex;align-items:center;gap:5px">
+      <span style="color:#e00">YT</span>
+      <select id="limit-yt" style="height:26px;padding:0 6px;border:1px solid #ddd;border-radius:6px;font-size:12px">
+        <option value="50">50条</option>
+        <option value="100" selected>100条</option>
+        <option value="200">200条</option>
+        <option value="500">500条</option>
+      </select>
+    </label>
+    <label style="font-size:12px;color:#555;display:flex;align-items:center;gap:5px">
+      <span style="color:#E1306C">IG</span>
+      <select id="limit-ig" style="height:26px;padding:0 6px;border:1px solid #ddd;border-radius:6px;font-size:12px">
+        <option value="20">20条</option>
+        <option value="50" selected>50条</option>
+        <option value="100">100条</option>
+      </select>
+    </label>
+    <label style="font-size:12px;color:#555;display:flex;align-items:center;gap:5px">
+      <span style="color:#111">TT</span>
+      <select id="limit-tt" style="height:26px;padding:0 6px;border:1px solid #ddd;border-radius:6px;font-size:12px">
+        <option value="20">20条</option>
+        <option value="50" selected>50条</option>
+        <option value="100">100条</option>
+      </select>
+    </label>
+    <span style="font-size:11px;color:#bbb">（条数越多耗时越长、费用越高）</span>
+  </div>
+  <div class="hints">
+    <span style="font-size:12px;color:#bbb;line-height:24px">快捷词：</span>
+    <span class="hint-tag" onclick="fillKw('AI recorder')">AI recorder</span>
+    <span class="hint-tag" onclick="fillKw('voice note')">voice note</span>
+    <span class="hint-tag" onclick="fillKw('translation device')">translation device</span>
+    <span class="hint-tag" onclick="fillKw('productivity tools')">productivity tools</span>
+    <span class="hint-tag" onclick="fillKw('meeting notes AI')">meeting notes AI</span>
+    <span class="hint-tag" onclick="fillKw('tech gadgets')">tech gadgets</span>
+    <span class="hint-tag" onclick="fillKw('AI gadget review')">AI gadget review</span>
+    <span class="hint-tag" onclick="fillKw('study tools')">study tools</span>
+  </div>
+</div>
+
+<div id="err-box"></div>
+
+<div class="progress-wrap" id="prog-wrap">
+  <div class="progress-bg"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+  <div class="progress-lbl" id="prog-lbl">准备中...</div>
+</div>
+
+<!-- 多选筛选器 -->
+<div class="filters" id="filters-row">
+
+  <!-- 平台 -->
+  <div class="multi-select" id="ms-platform">
+    <div class="ms-trigger" onclick="toggleDropdown('ms-platform')">
+      <span class="ms-label">平台</span>
+      <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+    </div>
+    <div class="ms-dropdown">
+      <div class="ms-option ms-all"><input type="checkbox" id="ms-platform-all" onchange="toggleAll('ms-platform')"><label for="ms-platform-all">全选</label></div>
+      <div class="ms-divider"></div>
+      <div class="ms-option"><input type="checkbox" value="YouTube" class="ms-platform-opt" onchange="onFilterChange('ms-platform')"><label>YouTube</label></div>
+      <div class="ms-option"><input type="checkbox" value="Instagram" class="ms-platform-opt" onchange="onFilterChange('ms-platform')"><label>Instagram</label></div>
+      <div class="ms-option"><input type="checkbox" value="TikTok" class="ms-platform-opt" onchange="onFilterChange('ms-platform')"><label>TikTok</label></div>
+      <div class="ms-clear" onclick="clearFilter('ms-platform')">清除选择</div>
+    </div>
+  </div>
+
+  <!-- 国家 -->
+  <div class="multi-select" id="ms-country">
+    <div class="ms-trigger" onclick="toggleDropdown('ms-country')">
+      <span class="ms-label">目标市场</span>
+      <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+    </div>
+    <div class="ms-dropdown">
+      <div class="ms-option ms-all"><input type="checkbox" id="ms-country-all" onchange="toggleAll('ms-country')"><label for="ms-country-all">全选</label></div>
+      <div class="ms-divider"></div>
+      <div class="ms-option"><input type="checkbox" value="US" class="ms-country-opt" onchange="onFilterChange('ms-country')"><label>🇺🇸 美国 US</label></div>
+      <div class="ms-option"><input type="checkbox" value="JP" class="ms-country-opt" onchange="onFilterChange('ms-country')"><label>🇯🇵 日本 JP</label></div>
+      <div class="ms-option"><input type="checkbox" value="DE" class="ms-country-opt" onchange="onFilterChange('ms-country')"><label>🇩🇪 德国 DE</label></div>
+      <div class="ms-option"><input type="checkbox" value="GB" class="ms-country-opt" onchange="onFilterChange('ms-country')"><label>🇬🇧 英国 GB</label></div>
+      <div class="ms-option"><input type="checkbox" value="FR" class="ms-country-opt" onchange="onFilterChange('ms-country')"><label>🇫🇷 法国 FR</label></div>
+      <div class="ms-option"><input type="checkbox" value="CA" class="ms-country-opt" onchange="onFilterChange('ms-country')"><label>🇨🇦 加拿大 CA</label></div>
+      <div class="ms-option"><input type="checkbox" value="AU" class="ms-country-opt" onchange="onFilterChange('ms-country')"><label>🇦🇺 澳大利亚 AU</label></div>
+      <div class="ms-option"><input type="checkbox" value="KR" class="ms-country-opt" onchange="onFilterChange('ms-country')"><label>🇰🇷 韩国 KR</label></div>
+      <div class="ms-option"><input type="checkbox" value="N/A" class="ms-country-opt" onchange="onFilterChange('ms-country')"><label>🌐 地区未知 N/A</label></div>
+      <div class="ms-clear" onclick="clearFilter('ms-country')">清除选择</div>
+    </div>
+  </div>
+
+  <!-- 梯队 -->
+  <div class="multi-select" id="ms-tier">
+    <div class="ms-trigger" onclick="toggleDropdown('ms-tier')">
+      <span class="ms-label">KOL 梯队</span>
+      <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+    </div>
+    <div class="ms-dropdown">
+      <div class="ms-option ms-all"><input type="checkbox" id="ms-tier-all" onchange="toggleAll('ms-tier')"><label for="ms-tier-all">全选</label></div>
+      <div class="ms-divider"></div>
+      <div class="ms-option"><input type="checkbox" value="micro" class="ms-tier-opt" onchange="onFilterChange('ms-tier')"><label>Micro · 1K–50K</label></div>
+      <div class="ms-option"><input type="checkbox" value="mid" class="ms-tier-opt" onchange="onFilterChange('ms-tier')"><label>Mid · 50K–300K</label></div>
+      <div class="ms-option"><input type="checkbox" value="large" class="ms-tier-opt" onchange="onFilterChange('ms-tier')"><label>Large · 300K+</label></div>
+      <div class="ms-clear" onclick="clearFilter('ms-tier')">清除选择</div>
+    </div>
+  </div>
+
+  <!-- 合作建议 -->
+  <div class="multi-select" id="ms-coop">
+    <div class="ms-trigger" onclick="toggleDropdown('ms-coop')">
+      <span class="ms-label">合作建议</span>
+      <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+    </div>
+    <div class="ms-dropdown">
+      <div class="ms-option ms-all"><input type="checkbox" id="ms-coop-all" onchange="toggleAll('ms-coop')"><label for="ms-coop-all">全选</label></div>
+      <div class="ms-divider"></div>
+      <div class="ms-option"><input type="checkbox" value="recommend" class="ms-coop-opt" onchange="onFilterChange('ms-coop')"><label>✅ 推荐合作</label></div>
+      <div class="ms-option"><input type="checkbox" value="maybe" class="ms-coop-opt" onchange="onFilterChange('ms-coop')"><label>⚠️ 可考虑</label></div>
+      <div class="ms-option"><input type="checkbox" value="no" class="ms-coop-opt" onchange="onFilterChange('ms-coop')"><label>❌ 不推荐</label></div>
+      <div class="ms-clear" onclick="clearFilter('ms-coop')">清除选择</div>
+    </div>
+  </div>
+
+  <!-- 有无邮箱 -->
+  <div class="multi-select" id="ms-email">
+    <div class="ms-trigger" onclick="toggleDropdown('ms-email')">
+      <span class="ms-label">联系方式</span>
+      <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+    </div>
+    <div class="ms-dropdown">
+      <div class="ms-option"><input type="checkbox" value="yes" class="ms-email-opt" onchange="onFilterChange('ms-email')"><label>有邮箱</label></div>
+      <div class="ms-option"><input type="checkbox" value="no" class="ms-email-opt" onchange="onFilterChange('ms-email')"><label>仅 DM</label></div>
+      <div class="ms-clear" onclick="clearFilter('ms-email')">清除选择</div>
+    </div>
+  </div>
+
+  <!-- 出现状态 -->
+  <div class="multi-select" id="ms-seen">
+    <div class="ms-trigger" onclick="toggleDropdown('ms-seen')">
+      <span class="ms-label">出现状态</span>
+      <svg viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>
+    </div>
+    <div class="ms-dropdown">
+      <div class="ms-option"><input type="checkbox" value="new" class="ms-seen-opt" onchange="onFilterChange('ms-seen')"><label>首次出现</label></div>
+      <div class="ms-option"><input type="checkbox" value="seen" class="ms-seen-opt" onchange="onFilterChange('ms-seen')"><label>曾经出现</label></div>
+      <div class="ms-clear" onclick="clearFilter('ms-seen')">清除选择</div>
+    </div>
+  </div>
+
+  <!-- 重置所有筛选 -->
+  <button class="btn" onclick="resetAllFilters()" style="height:32px;padding:0 12px;font-size:12px">重置筛选</button>
+</div>
+
+<div class="stats-row">
+  <div class="stat-card"><div class="lbl">当前结果</div><div class="val" id="s-total">—</div></div>
+  <div class="stat-card"><div class="lbl">推荐合作</div><div class="val" id="s-rec">—</div></div>
+  <div class="stat-card"><div class="lbl">可考虑</div><div class="val" id="s-maybe">—</div></div>
+  <div class="stat-card"><div class="lbl">有邮箱</div><div class="val" id="s-email">—</div></div>
+  <div class="stat-card"><div class="lbl">YouTube</div><div class="val" id="s-yt">—</div></div>
+  <div class="stat-card"><div class="lbl">Instagram</div><div class="val" id="s-ig">—</div></div>
+  <div class="stat-card"><div class="lbl">TikTok</div><div class="val" id="s-tt">—</div></div>
+  <div class="stat-card"><div class="lbl">首次出现</div><div class="val" id="s-new">—</div></div>
+  <div class="stat-card"><div class="lbl">累计记录</div><div class="val" id="s-total-seen">0</div></div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:36px"><input type="checkbox" id="check-all" onclick="toggleCheckAll(this)" title="全选YouTube博主"></th>
+        <th style="width:55px">平台</th>
+        <th style="width:155px">账号名称</th>
+        <th style="width:70px">粉丝数</th>
+        <th style="width:75px">梯队</th>
+        <th style="width:50px">国家</th>
+        <th style="width:60px">互动率</th>
+        <th style="width:70px">均播放量</th>
+        <th style="width:75px">内容类型</th>
+        <th style="width:175px">邮箱/联系方式</th>
+        <th style="width:70px">合作建议</th>
+        <th style="width:65px">出现状态</th>
+        <th style="width:80px">首次发现</th>
+        <th style="width:100px">匹配关键词</th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      <tr><td colspan="14"><div class="empty">选择平台，输入关键词，点击搜索 ↑</div></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div id="email-fetch-bar" style="display:none;background:#EAF3DE;border:0.5px solid #C0DD97;border-radius:10px;padding:10px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+  <span style="font-size:13px;color:#3B6D11">已选 <strong id="checked-count">0</strong> 个YouTube博主</span>
+  <span style="font-size:12px;color:#639922">预计费用：$<span id="est-cost">0.00</span></span>
+  <button class="btn" id="fetch-email-btn" onclick="fetchEmails()" style="height:32px;padding:0 14px;font-size:13px;background:#3B6D11;color:#fff;border-color:transparent">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-right:4px"><rect x="2" y="4" width="12" height="9" rx="1"/><path d="M2 6l6 4 6-4"/></svg>
+    抓取商务邮箱
+  </button>
+  <span id="fetch-status" style="font-size:12px;color:#3B6D11"></span>
+</div>
+<div class="bottom-bar">
+  <span class="page-info" id="page-info"></span>
+  <button class="btn btn-primary" id="dl-btn" onclick="downloadCSV()" style="display:none">
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v8M5 7l3 3 3-3M2 12h12"/></svg>
+    下载 CSV（并标记已下载）
+  </button>
+</div>
+
+</div>
+
+<script>
+const APIFY_TOKEN = "YOUR_APIFY_TOKEN_HERE"; // 👈 替换成你的 Apify Token
+const APIFY_BASE  = "https://api.apify.com/v2";
+const ACTORS = { yt:"streamers~youtube-scraper", ig:"apify~instagram-scraper", tt:"clockworks~tiktok-scraper" };
+
+let allResults = [];
+let seenMap = JSON.parse(localStorage.getItem("kol_apify_seen") || "{}");
+const platforms = { yt:true, ig:true, tt:true };
+updateTotalSeen();
+
+// ── 平台开关 ──
+function togglePlatform(p) {
+  platforms[p] = !platforms[p];
+  const el = document.getElementById("toggle-"+p);
+  const isOn = platforms[p];
+  el.classList.toggle("on",  isOn);
+  el.classList.toggle("off", !isOn);
+  el.querySelector(".sw-state").textContent = isOn ? "ON" : "OFF";
+  // 同步过滤结果
+  if (allResults.length) renderTable(applyFilters(allResults));
+}
+function fillKw(w) { document.getElementById("kw").value = w; }
+
+// ── 多选下拉逻辑 ──
+function toggleDropdown(id) {
+  document.querySelectorAll(".ms-dropdown").forEach(d => {
+    if (d.parentElement.id !== id) { d.classList.remove("open"); d.parentElement.querySelector(".ms-trigger").classList.remove("open"); }
+  });
+  const wrap = document.getElementById(id);
+  const trigger = wrap.querySelector(".ms-trigger");
+  const dropdown = wrap.querySelector(".ms-dropdown");
+  const isOpen = dropdown.classList.toggle("open");
+  trigger.classList.toggle("open", isOpen);
+}
+
+// 点外面关闭
+document.addEventListener("click", e => {
+  if (!e.target.closest(".multi-select")) {
+    document.querySelectorAll(".ms-dropdown.open").forEach(d => {
+      d.classList.remove("open");
+      d.parentElement.querySelector(".ms-trigger").classList.remove("open");
+    });
+  }
+});
+
+function getSelected(id) {
+  const cls = id.replace("ms-","ms-")+"-opt";
+  // 取 class 形如 ms-platform-opt
+  const key = id.replace("ms-","");
+  const opts = document.querySelectorAll(`.ms-${key}-opt:checked`);
+  return [...opts].map(o => o.value);
+}
+
+function onFilterChange(id) {
+  updateTriggerLabel(id);
+  updateAllCheckbox(id);
+  if (allResults.length) renderTable(applyFilters(allResults));
+}
+
+function updateTriggerLabel(id) {
+  const key = id.replace("ms-","");
+  const selected = document.querySelectorAll(`.ms-${key}-opt:checked`);
+  const trigger = document.querySelector(`#${id} .ms-trigger`);
+  const label = trigger.querySelector(".ms-label");
+  const existing = trigger.querySelector(".ms-count");
+  if (existing) existing.remove();
+
+  const labels = { platform:"平台", country:"目标市场", tier:"KOL梯队", coop:"合作建议", email:"联系方式", seen:"出现状态" };
+
+  if (selected.length === 0) {
+    label.textContent = labels[key] || key;
+    trigger.classList.remove("has-value");
+  } else {
+    label.textContent = labels[key] || key;
+    const cnt = document.createElement("span");
+    cnt.className = "ms-count";
+    cnt.textContent = selected.length;
+    trigger.appendChild(cnt);
+    trigger.classList.add("has-value");
+  }
+}
+
+function updateAllCheckbox(id) {
+  const key = id.replace("ms-","");
+  const all = document.querySelectorAll(`.ms-${key}-opt`);
+  const checked = document.querySelectorAll(`.ms-${key}-opt:checked`);
+  const allBox = document.getElementById(`${id}-all`);
+  if (!allBox) return;
+  allBox.checked = all.length > 0 && checked.length === all.length;
+  allBox.indeterminate = checked.length > 0 && checked.length < all.length;
+}
+
+function toggleAll(id) {
+  const key = id.replace("ms-","");
+  const allBox = document.getElementById(`${id}-all`);
+  document.querySelectorAll(`.ms-${key}-opt`).forEach(o => o.checked = allBox.checked);
+  onFilterChange(id);
+}
+
+function clearFilter(id) {
+  const key = id.replace("ms-","");
+  document.querySelectorAll(`.ms-${key}-opt`).forEach(o => o.checked = false);
+  const allBox = document.getElementById(`${id}-all`);
+  if (allBox) allBox.checked = false;
+  onFilterChange(id);
+}
+
+function resetAllFilters() {
+  ["ms-platform","ms-country","ms-tier","ms-coop","ms-email","ms-seen"].forEach(id => clearFilter(id));
+}
+
+// ── 去重 ──
+function clearSeen() {
+  if (!confirm("确定清除所有去重记录？")) return;
+  seenMap = {}; localStorage.removeItem("kol_apify_seen"); updateTotalSeen();
+  if (allResults.length) { allResults = allResults.map(r=>({...r,isNew:true})); renderTable(applyFilters(allResults)); }
+}
+function updateTotalSeen() { document.getElementById("s-total-seen").textContent = Object.keys(seenMap).length; }
+
+// ── 工具 ──
+function fmt(n) {
+  if (!n) return "—";
+  if (n>=1e6) return (n/1e6).toFixed(1)+"M";
+  if (n>=1000) return (n/1000).toFixed(1)+"K";
+  return String(n);
+}
+function getTier(n) {
+  if (!n||n<1000) return null;
+  if (n<=50000) return "micro"; if (n<=300000) return "mid"; return "large";
+}
+function tierBadge(t) {
+  if (t==="micro") return `<span class="badge b-micro">Micro</span>`;
+  if (t==="mid")   return `<span class="badge b-mid">Mid</span>`;
+  if (t==="large") return `<span class="badge b-large">Large</span>`;
+  return "—";
+}
+function extractEmail(text) {
+  if (!text) return [];
+  const all = text.match(/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g)||[];
+  return [...new Set(all.filter(e=>!/(example|noreply|no-reply|youremail|sentry|wix\.com)/i.test(e)))];
+}
+function judgeKOL(subs,eng,views) {
+  if (!subs||subs<1000) return "no";
+  let s=0;
+  if (subs<=5e6) s++;
+  if (eng>=0.05) s+=2; else if (eng>=0.03) s++;
+  if (views>=10000) s++; if (views>=50000) s++;
+  if (s>=4) return "recommend"; if (s>=2) return "maybe"; return "no";
+}
+function guessType(name,bio) {
+  const t=((name||"")+" "+(bio||"")).toLowerCase();
+  if (/review|test|honest|worth/.test(t)) return "科技测评";
+  if (/unbox/.test(t)) return "开箱";
+  if (/productivity|workflow|setup/.test(t)) return "效率/工作流";
+  if (/tutorial|how to|guide/.test(t)) return "教程";
+  if (/vlog|day in/.test(t)) return "Vlog";
+  return "科技/数码";
+}
+function setProgress(pct,label) {
+  document.getElementById("prog-wrap").style.display="block";
+  document.getElementById("prog-fill").style.width=pct+"%";
+  document.getElementById("prog-lbl").textContent=label;
+}
+function hideProgress(){ document.getElementById("prog-wrap").style.display="none"; }
+function setError(msg){ document.getElementById("err-box").innerHTML=msg?`<div class="err">${msg}</div>`:""; }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// ── Apify ──
+async function runActor(actorId,input) {
+  const r = await fetch(`${APIFY_BASE}/acts/${actorId}/runs?token=${APIFY_TOKEN}`,
+    {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)});
+  if (!r.ok) { const e=await r.json().catch(()=>({})); throw new Error(`[${actorId}] ${e.error?.message||r.status}`); }
+  const rd = await r.json();
+  const runId = rd.data?.id;
+  const dsId  = rd.data?.defaultDatasetId;
+  if (!runId) throw new Error(`[${actorId}] 无法获取 runId`);
+  for (let i=0;i<36;i++) {
+    await sleep(5000);
+    const sr = await fetch(`${APIFY_BASE}/actor-runs/${runId}?token=${APIFY_TOKEN}`);
+    const sd = await sr.json();
+    const st = sd.data?.status;
+    if (st==="SUCCEEDED") break;
+    if (["FAILED","ABORTED","TIMED-OUT"].includes(st)) throw new Error(`[${actorId}] ${st}`);
+  }
+  const ir = await fetch(`${APIFY_BASE}/datasets/${dsId}/items?token=${APIFY_TOKEN}&format=json&limit=200`);
+  return ir.json();
+}
+
+function normalizeYT(items, kw, countryMap={}) {
+  // 实际字段（streamers~youtube-scraper）:
+  // channelId, channelName, channelUrl, channelUsername
+  // numberOfSubscribers, viewCount, likes
+  // text = 视频描述（含邮箱）
+  // countryMap: { channelUrl -> country } 由 youtube-channel-scraper 补充
+  const cm={};
+  for (const item of items) {
+    const cid = item.channelId; if (!cid) continue;
+    if (!cm[cid]) {
+      // 优先用 countryMap 里的真实频道国家
+      const cUrl = item.channelUrl || "";
+      const country = countryMap[cUrl] || "N/A";
+      cm[cid] = {
+        platform:"YouTube", uid:"yt_"+cid,
+        name: item.channelName || "—",
+        url:  cUrl || `https://www.youtube.com/@${item.channelUsername||cid}`,
+        subs: Number(item.numberOfSubscribers||0),
+        country,
+        texts: [],
+        views: [],
+        likes: [],
+        keyword: kw,
+      };
+    }
+    if (item.text)      cm[cid].texts.push(item.text);
+    if (item.viewCount) cm[cid].views.push(Number(item.viewCount));
+    if (item.likes)     cm[cid].likes.push(Number(item.likes));
+  }
+  return Object.values(cm).map(c=>{
+    const avgV = c.views.length ? Math.round(c.views.reduce((a,b)=>a+b,0)/c.views.length) : 0;
+    const avgL = c.likes.length ? c.likes.reduce((a,b)=>a+b,0)/c.likes.length : 0;
+    const eng  = avgV>0 ? avgL/avgV : 0;
+    const bio  = c.texts.join(" ");
+    const emails = extractEmail(bio);
+    const tier = getTier(c.subs);
+    const coop = judgeKOL(c.subs, eng, avgV);
+    const isNew = !seenMap[c.uid];
+    return {...c, bio, avgViews:avgV, engRate:eng, emails,
+      hasEmail:emails.length>0, tier, coop, isNew,
+      firstSeen: seenMap[c.uid]?.date||"（下载后记录）"};
+  }).filter(r=>r.subs>=1000);
+}
+function normalizeIG(items,kw) {
+  const seen={},rows=[];
+  for (const item of items) {
+    const un=item.ownerUsername||item.username; if (!un||seen[un]) continue; seen[un]=true;
+    const subs=item.followersCount||0; if (subs<1000) continue;
+    const bio=item.biography||""; const emails=extractEmail(bio);
+    const avgV=item.videoPlayCount||0; const eng=subs>0?(item.likesCount||0)/subs:0;
+    const tier=getTier(subs); const coop=judgeKOL(subs,eng,avgV);
+    const uid="ig_"+un; const isNew=!seenMap[uid];
+    rows.push({platform:"Instagram",uid,name:item.fullName||un,url:`https://www.instagram.com/${un}/`,
+      subs,country:item.locationCountry||"N/A",bio,emails,hasEmail:emails.length>0,
+      avgViews:avgV,engRate:eng,tier,coop,isNew,firstSeen:seenMap[uid]?.date||"（下载后记录）",keyword:kw});
+  }
+  return rows;
+}
+function normalizeTT(items,kw) {
+  const seen={},rows=[];
+  for (const item of items) {
+    const meta=item.authorMeta||item.author||{}; const un=meta.name||meta.uniqueId;
+    if (!un||seen[un]) continue; seen[un]=true;
+    const subs=meta.fans||0; if (subs<1000) continue;
+    const bio=meta.signature||""; const emails=extractEmail(bio);
+    const avgV=item.playCount||0; const eng=avgV>0?(item.diggCount||0)/avgV:0;
+    const tier=getTier(subs); const coop=judgeKOL(subs,eng,avgV);
+    const uid="tt_"+un; const isNew=!seenMap[uid];
+    rows.push({platform:"TikTok",uid,name:meta.nickName||un,url:`https://www.tiktok.com/@${un}`,
+      subs,country:meta.region||"N/A",bio,emails,hasEmail:emails.length>0,
+      avgViews:avgV,engRate:eng,tier,coop,isNew,firstSeen:seenMap[uid]?.date||"（下载后记录）",keyword:kw});
+  }
+  return rows;
+}
+
+// ── 主搜索 ──
+async function startSearch() {
+  const kw=document.getElementById("kw").value.trim(); if (!kw) return;
+  const activeP=Object.entries(platforms).filter(([,v])=>v).map(([k])=>k);
+  if (!activeP.length) { setError("请至少选择一个平台"); return; }
+  setError("");
+  document.getElementById("dl-btn").style.display="none";
+  document.getElementById("search-btn").disabled=true;
+  document.getElementById("tbody").innerHTML=
+    `<tr><td colspan="14"><div class="empty"><span class="spinner"></span>正在运行 Apify 爬虫，预计 30–90 秒...</div></td></tr>`;
+  updateStats([]);
+
+  const results=[]; let done=0; const errors=[];
+  const tasks=activeP.map(async p => {
+    try {
+      let items,normalized;
+      setProgress(Math.round(done/activeP.length*80)+5,`${p==="yt"?"YouTube":p==="ig"?"Instagram":"TikTok"} 搜索中...`);
+      if (p==="yt") {
+        // Step1: 搜视频，拿频道列表
+        const kwExpanded = [kw, kw+" review", kw+" unboxing", kw+" 2025"].join(",");
+        const limitYT = parseInt(document.getElementById("limit-yt").value)||100;
+        items=await runActor(ACTORS.yt,{searchKeywords:kwExpanded,maxResults:limitYT,startUrls:[]});
+        const ytItems = Array.isArray(items)?items:[];
+        // Step2: 批量拉频道真实国家
+        const channelUrls = [...new Set(ytItems.filter(i=>i.channelUrl).map(i=>i.channelUrl))];
+        let countryMap = {};
+        if (channelUrls.length > 0) {
+          try {
+            setProgress(40, `获取 ${channelUrls.length} 个频道国家信息...`);
+            const chItems = await runActor("streamers~youtube-channel-scraper", {
+              startUrls: channelUrls.slice(0,50).map(u=>({url:u})),
+              maxResultsShorts: 0, maxResultsStreams: 0, maxResults: 0,
+            });
+            if (Array.isArray(chItems)) {
+              chItems.forEach(ch => {
+                const cUrl = ch.channelUrl || ch.url || "";
+                const country = ch.country || ch.channelCountry || "";
+                if (cUrl && country) countryMap[cUrl] = country;
+              });
+            }
+          } catch(e) { console.warn("频道国家获取失败:", e.message); }
+        }
+        normalized=normalizeYT(ytItems, kw, countryMap);
+      } else if (p==="ig") {
+        const limitIG = parseInt(document.getElementById("limit-ig").value)||50;
+        items=await runActor(ACTORS.ig,{search:kw,searchType:"hashtag",searchLimit:Math.ceil(limitIG/5),resultsLimit:limitIG});
+        normalized=normalizeIG(Array.isArray(items)?items:[],kw);
+      } else {
+        const limitTT = parseInt(document.getElementById("limit-tt").value)||50;
+        items=await runActor(ACTORS.tt,{hashtags:[kw.replace(/\s+/g,"")],resultsPerPage:limitTT,searchSection:"",maxRequestRetries:3});
+        normalized=normalizeTT(Array.isArray(items)?items:[],kw);
+      }
+      results.push(...normalized);
+    } catch(e) { errors.push(e.message); }
+    done++;
+    setProgress(Math.round(done/activeP.length*90)+5,`完成 ${done}/${activeP.length} 个平台`);
+  });
+  await Promise.all(tasks);
+
+  const unique={};
+  for (const r of results) { if (!unique[r.uid]) unique[r.uid]=r; }
+  const rows=Object.values(unique);
+  const prio={recommend:0,maybe:1,no:2};
+  rows.sort((a,b)=>(prio[a.coop]-prio[b.coop])||(b.hasEmail-a.hasEmail)||(b.subs-a.subs));
+
+  allResults=rows; hideProgress();
+  document.getElementById("search-btn").disabled=false;
+  if (errors.length) setError("部分平台出错："+errors.join(" | "));
+  renderTable(applyFilters(rows));
+}
+
+// ── 筛选（多选版） ──
+function applyFilters(rows) {
+  const fp  = getSelected("ms-platform");
+  const fc  = getSelected("ms-country");
+  const ft  = getSelected("ms-tier");
+  const fco = getSelected("ms-coop");
+  const fe  = getSelected("ms-email");
+  const fs  = getSelected("ms-seen");
+  // 平台开关：关掉的平台直接不显示
+  const platformMap = { YouTube:"yt", Instagram:"ig", TikTok:"tt" };
+  return rows.filter(r => {
+    const pKey = platformMap[r.platform];
+    if (pKey && !platforms[pKey]) return false;
+    if (fp.length  && !fp.includes(r.platform))  return false;
+    if (fc.length  && !fc.includes(r.country))   return false;
+    if (ft.length  && !ft.includes(r.tier))      return false;
+    if (fco.length && !fco.includes(r.coop))     return false;
+    if (fe.length) {
+      const emailVal = r.hasEmail ? "yes" : "no";
+      if (!fe.includes(emailVal)) return false;
+    }
+    if (fs.length) {
+      const seenVal = r.isNew ? "new" : "seen";
+      if (!fs.includes(seenVal)) return false;
+    }
+    return true;
+  });
+}
+
+// ── 渲染 ──
+function renderTable(rows) {
+  updateStats(rows);
+  const tb=document.getElementById("tbody");
+  if (!rows.length) {
+    tb.innerHTML=`<tr><td colspan="14"><div class="empty">没有符合条件的博主</div></td></tr>`;
+    document.getElementById("dl-btn").style.display="none";
+    document.getElementById("page-info").textContent=""; return;
+  }
+  const coopBadge={recommend:`<span class="badge b-recommend">推荐</span>`,maybe:`<span class="badge b-maybe">可考虑</span>`,no:`<span class="badge b-no">不推荐</span>`};
+  const platBadge={YouTube:`<span class="badge b-yt">YT</span>`,Instagram:`<span class="badge b-ig">IG</span>`,TikTok:`<span class="badge b-tt">TT</span>`};
+  tb.innerHTML=rows.map(r=>{
+    const seenBadge=r.isNew?`<span class="badge b-new">首次</span>`:`<span class="badge b-seen">已见</span>`;
+    const emailHtml=r.emails?.length?r.emails.map(e=>`<div class="email-ok">${e}</div>`).join(""):`<span class="email-dm">DM</span>`;
+    const isYT = r.platform==="YouTube";
+    return `<tr data-uid="${r.uid}" data-url="${r.url}">
+      <td>${isYT?`<input type="checkbox" class="row-check" data-uid="${r.uid}" data-url="${r.url}" onchange="onRowCheck()">`:""}</td>
+      <td>${platBadge[r.platform]||r.platform}</td>
+      <td><a class="link" href="${r.url}" target="_blank" title="${r.name}">${r.name.length>20?r.name.slice(0,19)+"…":r.name}</a></td>
+      <td>${fmt(r.subs)}</td><td>${tierBadge(r.tier)}</td><td>${r.country}</td>
+      <td>${r.engRate>0?(r.engRate*100).toFixed(1)+"%":"—"}</td>
+      <td>${fmt(r.avgViews)}</td><td>${guessType(r.name,r.bio)}</td>
+      <td>${emailHtml}</td><td>${coopBadge[r.coop]||"—"}</td>
+      <td>${seenBadge}</td><td>${r.firstSeen}</td>
+      <td><span class="tag">${r.keyword.length>12?r.keyword.slice(0,11)+"…":r.keyword}</span></td>
+    </tr>`;
+  }).join("");
+  document.getElementById("page-info").textContent=`共 ${rows.length} 个博主`;
+  document.getElementById("dl-btn").style.display="inline-flex";
+}
+
+function updateStats(rows) {
+  document.getElementById("s-total").textContent  = rows.length||"—";
+  document.getElementById("s-rec").textContent    = rows.filter(r=>r.coop==="recommend").length||"—";
+  document.getElementById("s-maybe").textContent  = rows.filter(r=>r.coop==="maybe").length||"—";
+  document.getElementById("s-email").textContent  = rows.filter(r=>r.hasEmail).length||"—";
+  document.getElementById("s-yt").textContent     = rows.filter(r=>r.platform==="YouTube").length||"—";
+  document.getElementById("s-ig").textContent     = rows.filter(r=>r.platform==="Instagram").length||"—";
+  document.getElementById("s-tt").textContent     = rows.filter(r=>r.platform==="TikTok").length||"—";
+  document.getElementById("s-new").textContent    = rows.filter(r=>r.isNew).length||"—";
+  updateTotalSeen();
+}
+
+
+// ── 邮箱抓取（dataovercoffee/youtube-channel-business-email-scraper）──
+const EMAIL_ACTOR = "dataovercoffee~youtube-channel-business-email-scraper";
+
+function onRowCheck() {
+  const checked = document.querySelectorAll(".row-check:checked");
+  const bar = document.getElementById("email-fetch-bar");
+  const cnt = document.getElementById("checked-count");
+  const cost = document.getElementById("est-cost");
+  cnt.textContent = checked.length;
+  cost.textContent = (checked.length * 0.12).toFixed(2);
+  bar.style.display = checked.length > 0 ? "flex" : "none";
+}
+
+function toggleCheckAll(el) {
+  document.querySelectorAll(".row-check").forEach(c => c.checked = el.checked);
+  onRowCheck();
+}
+
+async function fetchEmails() {
+  const checked = [...document.querySelectorAll(".row-check:checked")];
+  if (!checked.length) return;
+
+  const btn = document.getElementById("fetch-email-btn");
+  const status = document.getElementById("fetch-status");
+  btn.disabled = true;
+  btn.textContent = "运行中...";
+  status.textContent = "正在启动 Email Scraper...";
+
+  const channelUrls = checked.map(c => c.dataset.url).filter(Boolean);
+
+  try {
+    // 启动 Actor
+    const startR = await fetch(`${APIFY_BASE}/acts/${EMAIL_ACTOR}/runs?token=${APIFY_TOKEN}`, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ channelUrls })
+    });
+    if (!startR.ok) {
+      const e = await startR.json().catch(()=>({}));
+      throw new Error(e.error?.message || startR.status);
+    }
+    const rd = await startR.json();
+    const runId = rd.data?.id;
+    const dsId  = rd.data?.defaultDatasetId;
+    if (!runId) throw new Error("无法获取 runId");
+
+    // 轮询
+    status.textContent = "爬虫运行中，请稍候...";
+    for (let i=0; i<40; i++) {
+      await sleep(5000);
+      const sr = await fetch(`${APIFY_BASE}/actor-runs/${runId}?token=${APIFY_TOKEN}`);
+      const sd = await sr.json();
+      const st = sd.data?.status;
+      status.textContent = `轮询 #${i+1}：${st}`;
+      if (st==="SUCCEEDED") break;
+      if (["FAILED","ABORTED","TIMED-OUT"].includes(st)) throw new Error(`Actor ${st}`);
+    }
+
+    // 拉取结果
+    // 字段：Query(输入URL), ChannelId, ChannelName, ChannelHandle,
+    //       Email, Status, SubscriberCount, Country, TotalViews, TotalVideosCount
+    const ir = await fetch(`${APIFY_BASE}/datasets/${dsId}/items?token=${APIFY_TOKEN}&format=json&limit=500`);
+    const items = await ir.json();
+
+    if (!Array.isArray(items) || !items.length) {
+      status.textContent = "⚠️ 未返回数据";
+      return;
+    }
+
+    // 建立 url → 邮箱+国家 映射
+    const emailMap = {};
+    items.forEach(item => {
+      const query = (item.Query || item.query || "").toLowerCase().trim();
+      const email = item.Email || item.email || "";
+      const country = item.Country || item.country || "";
+      if (query) emailMap[query] = { email, country };
+    });
+
+    // 更新 allResults 里对应博主的邮箱和国家
+    let updated = 0;
+    allResults = allResults.map(r => {
+      if (r.platform !== "YouTube") return r;
+      const key = r.url.toLowerCase().trim();
+      const match = emailMap[key];
+      if (!match) return r;
+      const newEmails = match.email ? [match.email] : r.emails;
+      const newCountry = match.country || r.country;
+      updated++;
+      return {
+        ...r,
+        emails: newEmails,
+        hasEmail: newEmails.length > 0,
+        country: newCountry,
+      };
+    });
+
+    status.textContent = `✅ 完成！更新了 ${updated} 个博主的邮箱`;
+    renderTable(applyFilters(allResults));
+
+    // 取消勾选
+    document.querySelectorAll(".row-check").forEach(c => c.checked = false);
+    document.getElementById("check-all").checked = false;
+    onRowCheck();
+
+  } catch(e) {
+    status.textContent = "❌ 出错：" + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "抓取商务邮箱";
+  }
+}
+
+// ── 下载 CSV ──
+function downloadCSV() {
+  const filtered=applyFilters(allResults); if (!filtered.length) return;
+  const today=new Date().toISOString().slice(0,10);
+  filtered.forEach(r=>{ if (r.isNew) seenMap[r.uid]={date:today,name:r.name}; });
+  localStorage.setItem("kol_apify_seen",JSON.stringify(seenMap));
+  const tL={micro:"Micro 1K-50K",mid:"Mid 50K-300K",large:"Large 300K+"};
+  const cL={recommend:"推荐合作",maybe:"可考虑",no:"不推荐"};
+  const headers=["平台","账号名称","主页链接","粉丝数","KOL梯队","国家/地区","平均互动率","平均播放量","内容类型","邮箱（多个用/分隔）","有无邮箱","合作建议","出现状态","首次发现日期","搜索关键词"];
+  const rows=[headers,...filtered.map(r=>[r.platform,r.name,r.url,fmt(r.subs),tL[r.tier]||"—",r.country,
+    r.engRate>0?(r.engRate*100).toFixed(1)+"%":"—",fmt(r.avgViews),guessType(r.name,r.bio),
+    r.emails?.length?r.emails.join(" / "):"DM",r.hasEmail?"有邮箱":"仅DM",cL[r.coop]||"—",
+    r.isNew?"首次出现":"曾经出现",today,r.keyword])];
+  const csv=rows.map(r=>r.map(v=>`"${String(v||"").replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"}));
+  a.download=`kol_${today}_${document.getElementById("kw").value.trim().replace(/\s+/g,"_").slice(0,20)}.csv`;
+  a.click();
+  allResults=allResults.map(r=>{const d=filtered.find(f=>f.uid===r.uid);return d&&r.isNew?{...r,isNew:false,firstSeen:today}:r;});
+  renderTable(applyFilters(allResults));
+}
+
+document.getElementById("kw").addEventListener("keydown",e=>{if(e.key==="Enter")startSearch();});
+</script>
+</body>
+</html>
